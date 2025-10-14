@@ -1,0 +1,750 @@
+================================================================================
+RMCT PROJECT PROPOSAL - PART 2
+Stopping Stealth Attacks in Finance: Hybrid ML for Malware Detection 
+Across Banking & Payments
+LITERATURE REVIEW & METHODOLOGY
+================================================================================
+
+Abstract
+
+Malware is causing unprecedented pressure on financial services in core banking, payment rails, ATM/POS, and mobile banking apps. Adversaries are using obfuscation, packing and sandbox-evasion to overcome both the static and dynamic tools, ransomware and mobile banking trojans are increasing the operational risk and regulatory risk. Despite the advances in machine learning (ML) in detection, there are high false positives, low generalization, and interpretation, which limit its use in regulated settings. Recent developments in large language models (LLMs) have demonstrated potential to reason about semantics using API/system-call traces and reverse-engineered artifacts and make contextual judgments that are less susceptible to obfuscation. This proposal presents a comprehensive literature review examining three critical domains—Machine Learning and Artificial Intelligence, Malware Detection and Cybersecurity, and Financial Technology Systems—alongside an empirical methodology combining qualitative interviews and quantitative surveys to validate a finance-specific hybrid architecture. The proposed system integrates reverse-engineering artifacts, static and dynamic features, and LLM-based semantic analysis to improve accuracy, reduce false positives, and generate auditor-ready rationales whilst working under real-time transaction limitations across banking systems, payment gateways and mobile applications.
+
+Keywords: Banking Malware Detection; Financial Cybersecurity; Hybrid Machine Learning; Large Language Models (LLMs); Mobile Banking Trojans; Payment System Security; Transaction Fraud Prevention; Regulatory Compliance; Research Methodology
+
+================================================================================
+1.0 INTRODUCTION
+================================================================================
+
+Financial institutions face escalating malware threats across core banking, payment systems, ATM/POS networks, and mobile applications. Advanced persistent threats employ obfuscation, polymorphism, and sandbox-awareness to evade traditional signature-based and behavior-based detection systems. Mobile banking trojans have tripled in 2024, while ransomware attacks continue to disrupt operations and compromise customer trust (Kaspersky, 2025; Sophos, 2024). Conventional static and dynamic analysis approaches struggle with these sophisticated evasion techniques, producing high false-positive rates and limited explainability—critical shortcomings in audit-intensive financial environments. The integration of Large Language Models (LLMs) with traditional machine learning offers promising capabilities to reason about semantic patterns in API sequences and system calls, providing interpretable rationales alongside improved detection accuracy.
+
+This Part 2 proposal extends the foundation established in Part 1 by presenting a comprehensive literature review across three interconnected research domains: Machine Learning and Artificial Intelligence, Malware Detection and Cybersecurity, and Financial Technology Systems. Each domain examination identifies current state-of-the-art approaches, technological capabilities, and existing gaps that the proposed hybrid system addresses. Following the literature review, a detailed research methodology outlines the empirical approach for system validation, including target user identification, sampling strategies, and mixed-method data collection combining qualitative interviews with quantitative surveys. The methodology ensures rigorous evaluation of detection accuracy, false-positive reduction, real-time performance, and audit-readiness across representative banking environments. Together, these sections establish the theoretical foundation and empirical framework for developing a finance-grade malware detection system capable of meeting stringent regulatory and operational requirements.
+
+
+================================================================================
+2.0 LITERATURE REVIEW
+================================================================================
+
+[NAVIGATION DIAGRAM]
+┌────────────────────────────────────────────────────────────────────────┐
+│  Main Application: Banking & Payment System Security                   │
+│         ↓                                                               │
+│  Problems: Obfuscation, Evasion, High False Positives, Low Explainability│
+│         ↓                                                               │
+│  Existing Solutions: Static Analysis | Dynamic Analysis | ML Models    │
+│         ↓                                                               │
+│  Proposed Solution: Hybrid ML + LLM Semantic Reasoning                 │
+│         ↓                                                               │
+│  Similar Systems: Multi-layered Detection in IoT/Cloud/Mobile         │
+└────────────────────────────────────────────────────────────────────────┘
+
+
+2.1 Machine Learning and Artificial Intelligence
+
+Machine learning has become the cornerstone of modern malware detection systems, offering pattern recognition capabilities that exceed traditional signature-based methods. However, the application of ML in financial security contexts demands not only high accuracy but also low false-positive rates, real-time performance, and regulatory-compliant explainability—requirements that conventional ML approaches struggle to satisfy simultaneously.
+
+2.1.1 Deep Learning for Malware Detection
+
+Deep learning architectures, particularly convolutional neural networks (CNNs) and recurrent neural networks (RNNs), have demonstrated significant promise in automated feature extraction from raw malware samples. Almazroi and Ayub (2024) proposed a deep learning hybridization approach for improved malware detection in smart Internet of Things environments, combining multiple neural network architectures to capture diverse malware characteristics. Their hybrid model achieved 97.3% accuracy on the CICIDS2017 dataset by fusing CNN-extracted spatial features with LSTM-captured temporal patterns from network traffic sequences. This multi-architecture approach addresses the limitation of single-model brittleness against novel malware variants.
+
+Similarly, Aslan et al. (2024) developed an integrated deep learning framework for cloud-based malware detection, employing hybrid feature extraction that combines static PE header analysis with dynamic API call sequences. Their architecture leverages attention mechanisms to weight the importance of different feature sets, achieving 98.1% detection accuracy with a 1.8% false-positive rate on a dataset of 42,000 samples. The attention mechanism's ability to highlight critical features provides partial explainability—a step toward audit-ready outputs required in financial environments.
+
+For mobile banking specifically, Bashir et al. (2024) presented a hybrid machine learning model for Android app malware analysis that integrates static permission analysis with dynamic runtime behavior monitoring. Their ensemble approach combines Random Forest, XGBoost, and Deep Neural Networks to detect banking trojans with 96.5% accuracy. Critically, their work identifies that permission-based features alone yield high false positives (14.2%), while hybrid static-dynamic feature sets reduce this to 3.7%—demonstrating the value of multi-modal evidence fusion for financial applications.
+
+However, these deep learning approaches face persistent challenges in financial deployment. Detthamrong et al. (2024) conducted extensive evaluation of advanced ML techniques for fraud detection in banking, revealing that while deep learning models achieve high laboratory accuracy, they suffer from poor generalization to real-world banking data due to distribution shift, data imbalance (fraudulent transactions constitute only 0.1-0.3% of volumes), and adversarial evasion. Their analysis shows that ensemble methods combining gradient boosting with neural networks achieve more robust performance (F1-score 0.89 vs. 0.76 for standalone deep learning), suggesting that hybrid architectures better handle the complexity and variability of financial malware.
+
+2.1.2 Large Language Models for Semantic Security Analysis
+
+The emergence of Large Language Models represents a paradigm shift in malware analysis, moving from purely statistical pattern matching to semantic understanding of code intent and behavior. Li et al. (2025) conducted a systematic literature review of LLM applications in cybersecurity, identifying three critical capabilities: (1) semantic comprehension of API call sequences and system behavior, (2) zero-shot and few-shot learning enabling detection of novel malware families without extensive retraining, and (3) natural language explanation generation supporting analyst workflows and audit requirements.
+
+Hou et al. (2025) specifically developed a malware detection method leveraging LLMs to mine semantics from API sequences. Their approach fine-tunes BERT-based models on labeled API call traces, encoding not just API names but temporal ordering and parameter patterns into contextualized embeddings. These embeddings are then fed to a TCN-GRU (Temporal Convolutional Network - Gated Recurrent Unit) classifier, achieving 94.7% accuracy on obfuscated malware samples where traditional static analysis achieved only 67.3%. Crucially, their model generates attention-weighted explanations highlighting which API sequences contributed to the malware verdict—addressing the explainability gap in financial compliance.
+
+Sánchez-Sánchez et al. (2024) explored transfer learning in pre-trained LLMs for malware detection based on system calls, demonstrating that models pre-trained on general code corpora can be effectively fine-tuned for malware classification with limited labeled samples. Their GPT-2 based classifier achieved 92.1% accuracy after fine-tuning on only 500 labeled malware traces, compared to 87.3% for traditional ML requiring 5,000+ samples. This sample efficiency is particularly valuable in financial contexts where labeled examples of sophisticated banking trojans are scarce due to proprietary detection data and limited public datasets.
+
+Walton et al. (2025) investigated LLM applications for semantic analysis and categorization of Android malware, specifically targeting banking trojans. Their system prompts large language models with reverse-engineered Smali code and manifest permissions, generating natural language descriptions of malware capabilities (e.g., "intercepts SMS messages containing banking OTPs and exfiltrates to C2 server"). These descriptions achieve 89% alignment with human analyst assessments and significantly reduce triage time from an average of 47 minutes to 8 minutes per sample. This acceleration is critical for financial institutions requiring rapid threat response to contain active campaigns.
+
+However, LLM-based detection also faces limitations. Wang et al. (2025) highlight that LLMs can be vulnerable to adversarial prompts and may hallucinate explanations that sound plausible but are factually incorrect—a serious risk in financial decision-making contexts where false explanations could mislead investigations. They recommend hybrid architectures that combine LLM semantic reasoning with traditional static/dynamic validation to ensure grounding in actual artifact evidence. Additionally, LLM inference latency (50-200ms per sample) exceeds traditional ML inference (5-15ms), necessitating careful architectural design to meet real-time transaction processing requirements.
+
+Integration Opportunities and Gaps
+
+Current research demonstrates that both deep learning and LLMs offer complementary strengths: deep learning excels at pattern recognition across large-scale feature spaces, while LLMs provide semantic understanding and explainability. However, existing approaches typically employ these technologies in isolation rather than integrated hybrid architectures. Financial malware detection specifically requires:
+1. High accuracy across diverse attack vectors (mobile trojans, ransomware, payment fraud)
+2. Minimal false positives to avoid disrupting legitimate transactions
+3. Real-time performance compatible with transaction processing latency SLAs
+4. Audit-ready explanations satisfying regulatory scrutiny
+
+No current system simultaneously addresses all four requirements. The proposed research fills this gap by architecting a hybrid pipeline that fuses deep learning feature extraction with LLM semantic reasoning, optimized specifically for financial operational constraints and compliance mandates.
+
+
+2.2 Malware Detection and Cybersecurity
+
+Malware detection methodologies have evolved from simple signature matching to sophisticated multi-layered analysis combining static, dynamic, and hybrid approaches. However, the financial sector's unique threat landscape—characterized by highly targeted attacks, strict latency requirements, and zero-tolerance for false negatives in high-value transactions—demands specialized detection strategies beyond general-purpose malware defense.
+
+2.2.1 Static Analysis Techniques
+
+Static analysis examines malware artifacts without execution, extracting features from binary structure, code patterns, and embedded resources. Damodaran et al. (2017) conducted comprehensive comparison of static, dynamic, and hybrid analysis for malware detection, revealing that static methods achieve high throughput (10,000+ samples/hour) but suffer severe accuracy degradation against obfuscated samples. Their evaluation showed static analysis achieving 94.2% accuracy on clean samples but only 58.7% on packed/encrypted malware—a critical weakness given that 73% of banking trojans employ packing to evade detection.
+
+Modern static analysis has evolved to incorporate deep feature extraction. Aslan et al. (2024) developed hybrid feature extraction combining PE header characteristics, import address table (IAT) patterns, opcode n-grams, and control flow graphs. Their CNN-based classifier processes these multi-modal static features to achieve 91.3% detection accuracy on packed samples—a significant improvement over traditional signature methods. However, they note that polymorphic malware capable of regenerating functionally equivalent code with different static signatures continues to evade detection, achieving 34.2% evasion success rate.
+
+For mobile banking specifically, Bashir et al. (2024) analyzed static features in Android malware including permissions, API calls, and intent filters. They found that while banking trojans exhibit distinctive permission patterns (e.g., requesting SMS reading, overlay drawing, and accessibility service access simultaneously), benign financial apps often require similar permissions for legitimate functionality. This results in 14.2% false positive rate when using permission-based static analysis alone, causing significant operational burden in production environments where millions of app interactions occur daily.
+
+The fundamental limitation of static analysis is its susceptibility to code obfuscation techniques including encryption, packing, polymorphism, and metamorphism. Damodaran et al. (2017) demonstrate that these evasion techniques specifically target static analysis weaknesses, rendering signature-based approaches increasingly ineffective against sophisticated adversaries who routinely employ automated obfuscation tools.
+
+2.2.2 Dynamic Analysis and Behavioral Detection
+
+Dynamic analysis executes malware in controlled environments (sandboxes) to observe runtime behavior including system calls, network communications, file operations, and registry modifications. This approach circumvents many obfuscation techniques since malware must eventually reveal its true behavior during execution.
+
+Damodaran et al. (2017) evaluated dynamic analysis across multiple malware families, demonstrating 87.6% detection accuracy including on packed samples where static analysis failed. Their behavioral feature extraction captures API call sequences, process injection patterns, and network IOCs (Indicators of Compromise), enabling detection of previously unseen malware variants exhibiting similar behavioral signatures.
+
+However, dynamic analysis faces three critical challenges in financial contexts:
+
+1. **Sandbox Evasion**: Modern malware employs environment checks to detect sandboxes and alter behavior accordingly. Kaspersky (2025) reports that 68% of banking trojans incorporate sandbox detection techniques including timing analysis, hardware fingerprinting, and user interaction simulation. When sandbox environments are detected, malware remains dormant, evading behavioral analysis entirely.
+
+2. **Execution Coverage**: Dynamic analysis only observes code paths that execute during sandbox runtime. Sophisticated malware may delay malicious activities using time bombs or wait for specific trigger conditions (e.g., banking app launch). Damodaran et al. (2017) found that 23% of malware samples required more than 10 minutes execution time to reveal malicious behavior, exceeding practical sandbox time budgets for high-throughput analysis.
+
+3. **Performance Overhead**: Instrumented execution environments introduce 3-15x slowdown, making dynamic analysis impractical for real-time transaction flows. ENISA (2024) notes that payment processing systems typically require sub-100ms response times, incompatible with dynamic analysis latency of 500-3000ms per sample.
+
+Recent advances attempt to address these limitations through selective dynamic analysis targeting high-risk samples identified by preliminary static triage, reducing overall analysis overhead while maintaining coverage (Aslan et al., 2024). However, this hybrid filtering approach remains vulnerable to sophisticated evasion where malware appears benign in static analysis yet exhibits malicious behavior at runtime.
+
+Integration Challenges and Research Gaps
+
+Both static and dynamic analyses provide valuable but incomplete threat intelligence. Damodaran et al. (2017) explicitly recommend hybrid approaches combining both methodologies to maximize coverage while managing performance constraints. However, effective integration remains challenging:
+
+- **Feature Fusion**: Combining heterogeneous features from static (structural) and dynamic (temporal) analyses requires careful architectural design to avoid dimensionality explosion and ensure model interpretability.
+  
+- **Evasion Resilience**: Adversaries specifically craft malware to evade both static signatures and behavioral patterns, necessitating additional defensive layers beyond traditional hybrid approaches.
+
+- **Real-time Constraints**: Financial transaction flows demand millisecond-scale latency, requiring intelligent routing between fast static checks and slower dynamic analysis based on risk scoring.
+
+The proposed research addresses these gaps through a multi-layered hybrid architecture that integrates static/dynamic features with LLM semantic reasoning, providing redundant detection layers resilient to evasion while meeting financial performance requirements through tiered analysis pipelines.
+
+
+2.3 Financial Technology and Banking Systems Security
+
+The financial sector's digital transformation has created a complex threat landscape spanning core banking infrastructure, payment networks, mobile applications, and emerging fintech platforms. Security solutions must balance robust protection against sophisticated threats with minimal friction in customer experience and strict compliance with regulatory frameworks.
+
+2.3.1 Mobile Banking Security and Trojan Threats
+
+Mobile banking has experienced explosive growth, with mobile channels accounting for 67% of banking interactions in 2024 (Eskandarany, 2024). This shift has attracted sophisticated malware campaigns specifically targeting mobile banking applications. Kaspersky (2025) reports that banking trojan attacks on smartphones tripled in 2024, with 1.2 million detected attacks targeting Android devices globally. These trojans employ overlay attacks, accessibility service abuse, and SMS interception to steal credentials and bypass multi-factor authentication.
+
+Promon (2025) conducted extensive analysis of mobile banking malware in their App Threat Report, identifying three dominant attack vectors:
+
+1. **Overlay Attacks**: Malware displays fake login screens atop legitimate banking apps, capturing credentials as users enter them. These attacks succeed against 89% of tested financial apps lacking overlay detection.
+
+2. **Accessibility Service Abuse**: Trojans request accessibility permissions under false pretenses (e.g., claiming to provide screen reading), then use these elevated privileges to read screen content, inject text, and execute fraudulent transactions. This technique evades traditional permission-based security models.
+
+3. **Keylogging and Screen Recording**: Advanced trojans record user interactions including keyboard input and screen content, exfiltrating sensitive data without requiring direct credential capture.
+
+Traditional mobile security approaches struggle against these techniques. Bashir et al. (2024) evaluated permission-based detection and found that sophisticated banking trojans request the same permissions as legitimate financial management apps, yielding 14.2% false positive rates when permission analysis is the sole detection mechanism. Their hybrid approach combining static permission analysis with dynamic behavior monitoring (detecting actual overlay rendering and accessibility service misuse) reduced false positives to 3.7% while maintaining 96.5% detection accuracy.
+
+However, mobile malware continues to evolve. Naseer (2025) highlights that obfuscation techniques specifically designed for Android—including DEX bytecode encryption, native code packing, and dynamic code loading—enable malware to evade both static and dynamic analysis. Their research proposes LLM-based smart sensing that analyzes decompiled Smali code using language models fine-tuned on malware semantics, achieving 93.2% detection of obfuscated banking trojans that evaded conventional tools.
+
+2.3.2 Payment System Security and Transaction Fraud
+
+Payment systems—including card networks, digital wallets, real-time payment rails, and cryptocurrency exchanges—face distinct security challenges due to high-value transaction volumes, strict latency requirements, and irreversible payment finality. ENISA (2024) identifies payment infrastructure as the most targeted segment within financial services, with attacks ranging from account takeover and transaction manipulation to sophisticated man-in-the-browser (MITB) attacks that alter payment details in real-time.
+
+Qasem and Asmar (2024) examined ML integration challenges in digital banking cybersecurity, highlighting the specific constraints of payment security:
+
+1. **Real-time Performance**: Payment authorization decisions must occur within 50-100ms to maintain user experience and meet network SLAs, constraining detection architectures to lightweight models or aggressive feature pruning.
+
+2. **Class Imbalance**: Fraudulent transactions constitute only 0.1-0.3% of payment volumes, creating severe class imbalance that causes traditional ML models to optimize for false negatives at the expense of high false positive rates.
+
+3. **Adversarial Adaptation**: Fraudsters continuously probe and adapt to detection systems, requiring continuous model retraining and adaptive learning architectures.
+
+Detthamrong et al. (2024) evaluated multiple ML techniques for fraud detection in banking, comparing logistic regression, decision trees, random forests, gradient boosting, and neural networks across real banking transaction datasets. Their findings reveal that ensemble methods (Random Forest and XGBoost) outperform individual algorithms, achieving F1-scores of 0.89-0.91 compared to 0.76-0.82 for standalone neural networks. However, even best-performing models generate 0.8-1.2% false positive rates—translating to hundreds of thousands of falsely flagged legitimate transactions daily for large institutions, creating customer friction and operational burden.
+
+Olowu et al. (2024) conducted systematic review of AI-driven fraud detection in banking, identifying critical gaps:
+
+- **Explainability Deficit**: Complex ensemble and deep learning models function as black boxes, making it difficult for fraud analysts to validate decisions and satisfy regulatory explainability requirements (e.g., GDPR right to explanation, SR 11-7 model risk management).
+
+- **Contextual Blindness**: Traditional ML features (transaction amount, merchant category, location) lack semantic understanding of transaction context and user intent, causing legitimate unusual transactions (e.g., overseas travel purchases) to trigger false positives.
+
+- **Multi-channel Fragmentation**: Detection systems typically operate in silos across card payments, ACH, wire transfers, and mobile wallets, failing to correlate cross-channel attack patterns.
+
+The proposed research specifically targets these payment security gaps through LLM semantic analysis of transaction context and cross-channel behavioral correlation, combined with ensemble classifiers optimized for financial cost functions that heavily penalize false positives in legitimate high-value transactions.
+
+Recent Threat Landscape and Regulatory Pressures
+
+SEKOIA (2025) analyzed cyber threats impacting financial sectors in 2024, identifying increasing sophistication in multi-stage attacks combining initial malware compromise with subsequent credential theft and fraudulent transaction execution. These kill chains often span mobile endpoints, web banking portals, and payment APIs, requiring holistic detection across the entire transaction ecosystem.
+
+Sophos (2024) reports that 74% of financial institutions experienced ransomware attacks in 2024, with average recovery costs of $2.3 million including ransom payments, downtime, and regulatory penalties. Beyond direct financial impact, these incidents erode customer trust—Picus Security (2024) found that 43% of customers consider switching banks following security incidents affecting their accounts.
+
+Regulatory frameworks increasingly mandate proactive fraud prevention and real-time detection. The European Union's PSD2 Strong Customer Authentication requirements, combined with GDPR data protection obligations and emerging AI Act provisions on explainable automated decision-making, create compliance pressures for financial ML systems beyond pure technical performance. Qasem and Asmar (2024) emphasize that successful cybersecurity integration in digital banks requires not only technical efficacy but also regulatory compliance, operational efficiency, and customer experience preservation—a multi-dimensional optimization problem inadequately addressed by current single-objective ML approaches.
+
+
+2.4 Similar Systems and Comparative Analysis
+
+Several recent research efforts have explored hybrid and multi-layered malware detection architectures across different application domains. Examining these systems reveals both successful integration strategies and persistent gaps that the proposed financial malware detection system must address.
+
+Almazroi and Ayub (2024) developed a deep learning hybridization approach for IoT malware detection, combining CNN and LSTM architectures to capture both spatial and temporal features from network traffic. Their system achieves 97.3% accuracy on the CICIDS2017 dataset through parallel feature extraction—CNNs process packet payloads as 2D images to identify spatial malware patterns, while LSTMs analyze temporal sequences of packet flows to detect behavioral anomalies. While impressive for IoT contexts, this architecture lacks the semantic reasoning and explainability required for financial regulatory compliance. The system produces binary classification outputs without interpretable rationales, limiting its applicability to audit-intensive banking environments.
+
+Aslan et al. (2024) proposed an integrated deep learning framework for cloud-based malware detection that combines hybrid feature extraction with attention mechanisms. Their architecture processes static PE features through CNNs and dynamic API sequences through BiLSTMs, then employs attention layers to weight feature importance before final classification. This attention mechanism provides partial explainability by highlighting which features contributed most to detection decisions. However, the system still operates primarily on statistical patterns rather than semantic understanding, limiting its resilience to novel obfuscation techniques. Additionally, their cloud-based architecture assumes processing latency of 300-500ms per sample—acceptable for cloud security scanning but incompatible with real-time payment transaction requirements demanding sub-100ms response times.
+
+Bashir et al. (2024) specifically targeted Android banking malware through hybrid ML combining static and dynamic analysis. Their ensemble approach integrates Random Forest, XGBoost, and Deep Neural Networks, with a voting classifier aggregating predictions. The system achieves 96.5% accuracy with 3.7% false positives on Android banking trojans—significantly better than single-method approaches. Their work demonstrates that hybrid static-dynamic fusion substantially reduces false positives compared to static analysis alone (14.2% FP rate). However, the system lacks semantic analysis capabilities; it relies purely on structural features (permissions, API calls) and behavioral signals (runtime API sequences) without understanding the malicious intent behind observed behaviors. This limits detection of sophisticated trojans that mimic benign behavioral patterns.
+
+Hou et al. (2025) represent a critical advancement by incorporating LLM-based semantic analysis into malware detection. Their architecture fine-tunes BERT models on API call sequences to generate semantic embeddings, which are then classified by TCN-GRU networks. This approach achieves 94.7% accuracy on obfuscated malware where traditional static analysis manages only 67.3%, demonstrating significant resilience to evasion techniques. Their attention-weighted explanations provide interpretability by highlighting which API patterns triggered detection. However, the system focuses exclusively on LLM semantics without integrating traditional static/dynamic features, potentially missing complementary detection signals. Additionally, their evaluation uses general malware datasets rather than finance-specific banking trojans, leaving uncertainty about performance against targeted financial threats.
+
+Table 2.4.1: Comparative Analysis of Similar Hybrid Detection Systems
+
+╔══════════════╦═══════════════╦════════════════╦═══════════════╦═══════════════╦═══════════════════╗
+║ System       ║ Architecture  ║ Features       ║ Accuracy      ║ False         ║ Domain            ║
+║              ║               ║                ║               ║ Positives     ║                   ║
+╠══════════════╬═══════════════╬════════════════╬═══════════════╬═══════════════╬═══════════════════╣
+║ Almazroi &   ║ CNN + LSTM    ║ Network        ║ 97.3%         ║ Not reported  ║ IoT malware       ║
+║ Ayub (2024)  ║ hybrid        ║ traffic        ║               ║               ║ (no finance       ║
+║              ║               ║ (spatial +     ║               ║               ║ focus)            ║
+║              ║               ║ temporal)      ║               ║               ║                   ║
+╠══════════════╬═══════════════╬════════════════╬═══════════════╬═══════════════╬═══════════════════╣
+║ Aslan et al. ║ CNN +         ║ PE headers +   ║ 98.1%         ║ 1.8%          ║ Cloud malware     ║
+║ (2024)       ║ BiLSTM +      ║ API sequences  ║               ║               ║ (general)         ║
+║              ║ Attention     ║ + attention    ║               ║               ║                   ║
+╠══════════════╬═══════════════╬════════════════╬═══════════════╬═══════════════╬═══════════════════╣
+║ Bashir et    ║ RF + XGBoost  ║ Permissions +  ║ 96.5%         ║ 3.7%          ║ Android banking   ║
+║ al. (2024)   ║ + DNN         ║ runtime        ║               ║               ║ (mobile only)     ║
+║              ║ ensemble      ║ behavior       ║               ║               ║                   ║
+╠══════════════╬═══════════════╬════════════════╬═══════════════╬═══════════════╬═══════════════════╣
+║ Hou et al.   ║ BERT +        ║ API semantics  ║ 94.7% on      ║ Not reported  ║ General malware   ║
+║ (2025)       ║ TCN-GRU       ║ (LLM-based)    ║ obfuscated    ║               ║ (semantic focus)  ║
+╠══════════════╬═══════════════╬════════════════╬═══════════════╬═══════════════╬═══════════════════╣
+║ Naseer       ║ LLM +         ║ Decompiled     ║ 93.2% on      ║ Not reported  ║ Android           ║
+║ (2025)       ║ Smali         ║ code semantic  ║ obfuscated    ║               ║ obfuscated        ║
+║              ║ analysis      ║ analysis       ║               ║               ║ malware           ║
+╠══════════════╬═══════════════╬════════════════╬═══════════════╬═══════════════╬═══════════════════╣
+║ **Proposed** ║ **Reverse-    ║ **Static +     ║ **Target:     ║ **Target:     ║ **Finance-        ║
+║ **System**   ║ engineering + ║ dynamic +      ║ >95% on       ║ <2% with      ║ specific:         ║
+║              ║ ML + LLM      ║ LLM semantics**║ evasive       ║ calibration** ║ banking,          ║
+║              ║ hybrid**      ║                ║ samples**     ║               ║ payments,         ║
+║              ║               ║                ║               ║               ║ mobile**          ║
+╚══════════════╩═══════════════╩════════════════╩═══════════════╩═══════════════╩═══════════════════╝
+
+Critical Gaps Addressed by Proposed System
+
+Analysis of similar systems reveals five critical gaps that the proposed research specifically addresses:
+
+1. **Domain Specificity**: Existing hybrid systems target general malware, IoT, or cloud contexts but lack finance-specific optimization for banking trojans, payment fraud patterns, and regulatory compliance requirements.
+
+2. **Comprehensive Feature Integration**: Current approaches typically combine two modalities (e.g., static + dynamic, or ML + LLM) but do not integrate all three layers—reverse-engineering artifacts, traditional static/dynamic features, and semantic LLM reasoning—into a unified architecture.
+
+3. **False Positive Optimization**: While several systems report accuracy metrics, few explicitly optimize for false positive reduction critical in financial contexts where false alerts disrupt customer transactions and overwhelm security operations centers.
+
+4. **Real-time Performance**: Cloud-based and deep learning systems often assume processing latency of 300-500ms, incompatible with real-time payment authorization requiring sub-100ms response. The proposed architecture employs tiered analysis with fast static/ML triage and selective LLM semantic analysis for suspicious samples.
+
+5. **Audit-Ready Explainability**: Attention mechanisms provide partial interpretability, but financial regulatory compliance demands human-readable natural language rationales linking detection verdicts to specific malicious indicators. LLM-generated explanations integrated with artifact evidence provide this capability.
+
+The proposed finance-specific hybrid system synthesizes successful strategies from similar systems—ensemble ML from Bashir et al., attention mechanisms from Aslan et al., and LLM semantics from Hou et al.—while addressing identified gaps through domain-optimized feature engineering, calibrated low false-positive classifiers, tiered latency-aware processing, and compliance-grade explainable outputs.
+
+
+================================================================================
+3.0 RESEARCH METHODOLOGY
+================================================================================
+
+This research employs a mixed-methods empirical approach combining qualitative interviews and quantitative surveys to validate the proposed hybrid malware detection system across representative financial environments. The methodology ensures rigorous evaluation of technical performance (accuracy, false positive rate, latency) alongside operational viability (analyst workflow integration, audit compliance, scalability) through direct engagement with target users in banking, payment processing, and financial technology sectors.
+
+
+3.1 Target User Identification
+
+The proposed financial malware detection system serves two distinct user categories:
+
+**Direct Users** are security professionals who directly interact with the system for threat detection, investigation, and response. This category includes:
+
+- **Security Operations Center (SOC) Analysts** (ages 25-45) working in banks, payment processors, and fintech companies who monitor security alerts, investigate suspicious activities, and coordinate incident response. These analysts require low false-positive alerts to manage operational workload and clear explanations to support rapid triage decisions.
+
+- **Fraud Prevention Teams** (ages 28-50) in retail and commercial banking who correlate malware detection signals with transaction fraud patterns to identify compromised accounts and prevent unauthorized payments.
+
+- **Mobile Security Engineers** (ages 26-40) at financial institutions and banking app developers who analyze Android and iOS applications for malware and vulnerabilities, requiring semantic code analysis tools to understand obfuscated trojan behaviors.
+
+- **Compliance and Risk Officers** (ages 35-55) who validate that security controls satisfy regulatory requirements (PSD2, GDPR, SR 11-7 model risk management) and require audit-ready documentation of detection logic and decision rationales.
+
+**Indirect Users** benefit from system outputs but do not interact with the system directly:
+
+- **Banking Customers** who receive protection from malware and fraud without awareness of underlying detection mechanisms. System effectiveness directly impacts customer trust and retention following security incidents.
+
+- **Executive Leadership and Board Members** who receive aggregated threat intelligence and metrics (attack volumes, detection coverage, response times) to inform risk management and cybersecurity investment decisions.
+
+- **Regulatory Bodies and Auditors** who review security control documentation and incident reports to assess institutional cyber risk management maturity.
+
+The target population focuses primarily on direct users within **Tier 1 and Tier 2 financial institutions** (assets >$10 billion), **payment service providers** processing >1 million transactions daily, and **fintech companies** with >100,000 active mobile banking users. Geographic focus encompasses **European Union** (GDPR/PSD2 compliance), **United Kingdom** (FCA regulations), **United States** (Fed/OCC oversight), and **Southeast Asia** (high mobile banking adoption). This population was selected because these institutions face the highest malware threat volumes, operate under strict regulatory scrutiny, and possess technical infrastructure capable of integrating advanced ML/LLM detection systems.
+
+Recruitment will occur through **professional cybersecurity communities** (SANS Institute forums, FS-ISAC financial services information sharing groups), **LinkedIn outreach** to security professionals with relevant job titles at target institutions, **industry conference participation** (RSA Conference, Black Hat, regional banking security summits), and **direct institutional partnerships** with collaborating financial organizations participating in the research project.
+
+
+3.2 Sampling Method
+
+This research employs a **non-probability purposive sampling** strategy to select participants with specific expertise and operational context relevant to financial malware detection evaluation. Purposive sampling is appropriate because the research requires participants with specialized technical knowledge and institutional access rather than population-representative random selection (Creswell & Creswell, 2018).
+
+**Rationale for Non-Probability Sampling:**
+
+Probability sampling methods (simple random, stratified, cluster) assume a complete population frame where each member has equal relevance to the research question. However, financial malware detection expertise is concentrated in specialized roles at specific institution types. Random sampling from the general banking workforce would yield predominantly non-technical participants lacking the knowledge to evaluate detection system performance, API semantic analysis capabilities, or regulatory compliance features. Purposive sampling enables deliberate selection of security analysts, fraud investigators, and compliance officers who directly encounter banking trojans, payment fraud, and audit requirements—ensuring data quality and research validity.
+
+**Sampling Strategy:**
+
+Participants will be recruited across **three purposive cohorts** representing distinct operational contexts:
+
+1. **Enterprise Banking SOC Analysts** (n=15-20): Security professionals at large banks monitoring threats across core banking, ATM/POS networks, and payment processing infrastructure. Selection criteria include minimum 2 years SOC experience and active involvement in malware incident response.
+
+2. **Mobile Banking Security Specialists** (n=10-15): Engineers and analysts at retail banks and fintech companies focused on mobile application security, Android/iOS malware analysis, and mobile fraud prevention. Selection criteria include technical proficiency in mobile reverse engineering and experience with banking trojan investigations.
+
+3. **Compliance and Risk Professionals** (n=8-12): Risk officers, model validation specialists, and audit liaisons responsible for ensuring cybersecurity controls satisfy regulatory requirements. Selection criteria include familiarity with financial services regulations (PSD2, GDPR, SR 11-7) and experience reviewing ML/AI systems for compliance.
+
+Total target sample: **33-47 participants** across all cohorts. This sample size aligns with qualitative research guidelines suggesting 30-50 participants provide sufficient data saturation for interview-based studies while remaining operationally feasible (Creswell & Creswell, 2018). For the quantitative survey component, the target expands to **100-150 participants** to enable statistically meaningful analysis of system performance perceptions and feature preferences across institution sizes and geographies.
+
+**Feasibility Justification:**
+
+Non-probability purposive sampling is more feasible than probability methods for this specialized population due to:
+
+- **Access Constraints**: Financial institutions restrict employee participation in external research due to confidentiality and operational security policies. Purposive sampling through institutional partnerships and professional networks enables access where random sampling would be impractical.
+
+- **Specialized Knowledge Requirements**: Only a small fraction (~5-8%) of banking workforce possesses the technical expertise to evaluate hybrid ML/LLM malware detection systems. Purposive sampling efficiently targets this qualified subset.
+
+- **Resource Efficiency**: Recruiting and interviewing 35-45 purposively selected experts yields richer data than surveying 200+ randomly selected banking employees, most of whom lack relevant technical context.
+
+
+3.3 Data Collection Methods
+
+The research employs a **convergent mixed-methods design** (Creswell & Creswell, 2018) combining qualitative semi-structured interviews with quantitative surveys to triangulate findings and provide comprehensive evaluation of system performance, usability, and compliance readiness.
+
+**Method 1: Semi-Structured Interviews (Qualitative)**
+
+**Purpose and Rationale:**
+Semi-structured interviews enable deep exploration of participant experiences, detection workflow requirements, and system integration challenges that quantitative metrics alone cannot capture (Bryman, 2016). This method is particularly valuable for understanding:
+
+- How security analysts currently investigate suspicious samples and what information they require for triage decisions
+- Specific pain points with existing detection tools (false positives, lack of explanation, slow analysis)
+- Requirements for integrating hybrid ML/LLM systems into existing SIEM, fraud platforms, and case management workflows
+- Regulatory compliance concerns and documentation requirements for audit readiness
+
+**Interview Protocol:**
+Interviews will be conducted **remotely via Zoom or Microsoft Teams** (60-75 minutes duration) with SOC analysts, mobile security engineers, and compliance officers. The semi-structured format follows a prepared guide while allowing flexibility to explore emerging themes. Key question domains include:
+
+- **Current Detection Practices**: "Walk me through how you currently analyze a suspicious mobile banking app or payment transaction. What tools do you use and what challenges do you encounter?"
+
+- **Evasion Technique Experience**: "Describe an instance where malware evaded your existing detection systems. What techniques did the adversaries use, and how did you ultimately identify the threat?"
+
+- **False Positive Impact**: "How do false positive alerts affect your team's workflow and investigation capacity? What threshold of false positives is operationally acceptable?"
+
+- **Explainability Requirements**: "When a detection system flags a sample as malicious, what level of explanation do you need to validate the decision? What information must be included in audit reports for compliance purposes?"
+
+- **System Integration**: "How would a new detection system need to integrate with your existing SIEM, fraud monitoring, and case management platforms? What API or data exchange formats are required?"
+
+[Full interview guide included in Appendix A]
+
+**Sample Size**: 33-47 interviews across three cohorts (enterprise SOC, mobile security, compliance), targeting **data saturation** where additional interviews yield minimal new themes (Guest et al., 2006).
+
+**Analysis Approach:**
+Interview recordings will be transcribed and analyzed using **thematic analysis** (Braun & Clarke, 2006) to identify recurring patterns across participant experiences. NVivo qualitative analysis software will support systematic coding of transcripts into themes such as "evasion challenges," "false positive burden," "explainability requirements," and "workflow integration needs." Themes will be validated through intercoder reliability checks with a second researcher independently coding a subset of transcripts.
+
+**Method 2: Online Survey (Quantitative)**
+
+**Purpose and Rationale:**
+Quantitative surveys enable collection of structured performance assessments and preference ratings from a larger sample, supporting statistical analysis of system effectiveness across institution types, geographies, and user roles (Fowler, 2014). Surveys complement interview depth with breadth, validating qualitative themes through numerical evidence.
+
+**Survey Design:**
+The survey instrument comprises **five sections** delivered via Qualtrics online platform:
+
+1. **Demographic and Professional Context** (5 questions): Job role, institution type/size, years of experience, primary responsibilities (detection/investigation/compliance), geographic region.
+
+2. **Current Detection System Assessment** (8 questions, 5-point Likert scales): Satisfaction with existing tools' accuracy, false positive rates, analysis speed, explainability, and regulatory compliance support.
+
+3. **Evasion and Threat Landscape** (6 questions): Frequency of encounters with obfuscated/packed malware, sandbox-evasive samples, mobile banking trojans; perceived threat severity across banking channels.
+
+4. **Hybrid System Feature Evaluation** (10 questions): After viewing demonstration videos and documentation of the proposed system, participants rate importance and expected effectiveness of specific features:
+   - Static + dynamic + semantic feature integration
+   - LLM-generated natural language explanations
+   - Real-time performance for transaction flows
+   - Mobile banking trojan detection
+   - Audit-ready compliance documentation
+   - SIEM/fraud platform integration
+
+5. **Operational Requirements** (6 questions): Acceptable false positive threshold, maximum analysis latency for different use cases (batch scanning vs. real-time transaction), required confidence score calibration.
+
+[Full survey instrument included in Appendix B]
+
+**Sample Size**: Target **100-150 participants** to enable subgroup analysis (e.g., comparing responses across institution sizes, geographic regions, user roles). This sample provides 80% statistical power to detect medium effect sizes (d=0.5) in comparative analyses.
+
+**Distribution Strategy**:
+Surveys will be distributed through **FS-ISAC community channels**, **LinkedIn targeted outreach**, **email invitations to professional cybersecurity mailing lists** (SANS, ISSA chapters), and **institutional partnerships**. Completion incentive: entry into drawing for $50 Amazon gift cards (10 winners).
+
+**Analysis Approach**:
+Survey responses will be analyzed using **SPSS statistical software**. Analysis includes:
+
+- **Descriptive statistics**: Mean satisfaction ratings, feature importance rankings, acceptable performance thresholds
+- **Comparative analysis**: ANOVA tests comparing responses across institution types, user roles, and geographies to identify differential requirements
+- **Correlation analysis**: Examining relationships between current tool satisfaction and desired hybrid system features
+- **Reliability analysis**: Cronbach's alpha for multi-item constructs (e.g., explainability requirements)
+
+Results will be visualized through bar charts, heat maps, and comparative dashboards to illustrate key findings.
+
+**Triangulation and Integration:**
+
+The mixed-methods approach enables **triangulation** where qualitative interview insights explain quantitative survey patterns. For example, if surveys reveal that 78% of participants rate "LLM-generated explanations" as critically important, interview data provides contextual understanding of why explainability matters (regulatory audit requirements, analyst knowledge transfer, management reporting) and what specific content explanations must contain. Conversely, quantitative data validates the generalizability of themes identified in qualitative interviews—e.g., confirming that false positive burden is statistically significant across the broader population, not just among interviewed participants.
+
+**Ethical Considerations:**
+
+All data collection follows institutional ethics guidelines with **informed consent**, **participant confidentiality** (anonymized data reporting), **voluntary participation** (no employer coercion), and **data security** (encrypted storage, access controls). Institutional Review Board (IRB) approval will be obtained before commencing data collection.
+
+
+================================================================================
+4.0 CONCLUSION
+================================================================================
+
+This project proposal establishes a comprehensive foundation for developing and validating a finance-specific hybrid malware detection system that addresses critical gaps in current cybersecurity defenses for banking, payment processing, and mobile financial applications. The literature review synthesizes evidence across three interconnected domains—Machine Learning and Artificial Intelligence, Malware Detection and Cybersecurity, and Financial Technology Systems—demonstrating that while each domain has advanced independently, no existing approach simultaneously optimizes detection accuracy, false positive reduction, real-time performance, and regulatory explainability for financial operational contexts. Comparative analysis of similar hybrid systems reveals that integration of reverse-engineering artifacts, multi-modal static/dynamic features, and LLM-based semantic reasoning offers a promising architecture to overcome sophisticated evasion techniques (obfuscation, packing, sandbox awareness) that defeat conventional detection tools.
+
+The proposed mixed-methods research methodology provides rigorous empirical validation through purposive sampling of specialized security professionals, fraud analysts, and compliance officers at financial institutions facing active malware threats. Combining qualitative semi-structured interviews (n=33-47) with quantitative surveys (n=100-150) enables both deep contextual understanding of operational requirements and statistically robust assessment of system performance across diverse institutional contexts. This methodology ensures that the hybrid detection system not only achieves technical benchmarks in laboratory evaluation but also integrates effectively into real-world banking security operations, satisfies regulatory audit requirements, and delivers actionable intelligence to analysts defending against evolving financial cyber threats. The proposed research directly contributes to strengthening the resilience of digital financial infrastructure against sophisticated malware campaigns while maintaining the trust and operational continuity essential to modern banking services.
+
+
+================================================================================
+REFERENCES
+================================================================================
+
+Almazroi, A. A., & Ayub, N. (2024). Deep learning hybridization for improved malware detection in smart Internet of Things. Scientific Reports, 14, Article 7838. https://doi.org/10.1038/s41598-024-57864-8
+
+Aslan, Ö., Samet, R., & Karbab, E. B. (2024). Hybrid feature extraction and integrated deep learning for cloud-based malware detection. Computers & Security, 148, 104233. https://doi.org/10.1016/j.cose.2024.104233
+
+Bashir, S., Maqbool, F., Khan, F. H., & Abid, A. S. (2024). Hybrid machine learning model for malware analysis in Android apps. Pervasive and Mobile Computing, 97, 101859. https://doi.org/10.1016/j.pmcj.2023.101859
+
+Braun, V., & Clarke, V. (2006). Using thematic analysis in psychology. Qualitative Research in Psychology, 3(2), 77–101. https://doi.org/10.1191/1478088706qp063oa
+
+Bryman, A. (2016). Social research methods (5th ed.). Oxford University Press.
+
+Creswell, J. W., & Creswell, J. D. (2018). Research design: Qualitative, quantitative, and mixed methods approaches (5th ed.). SAGE Publications.
+
+Damodaran, A., Di Troia, F., Visaggio, C. A., Austin, T. H., & Stamp, M. (2017). A comparison of static, dynamic, and hybrid analysis for malware detection. Journal of Computer Virology and Hacking Techniques, 13(1), 1–12. https://doi.org/10.1007/s11416-015-0261-z
+
+Detthamrong, U., Chansanam, W., Boongoen, T., & Iam-On, N. (2024). Enhancing fraud detection in banking using advanced machine learning techniques. International Journal of Economics and Financial Issues, 14(5), 177–184. https://doi.org/10.32479/ijefi.16613
+
+ENISA. (2024). ENISA Threat Landscape: Finance Sector January 2023 to June 2024. European Union Agency for Cybersecurity. https://www.enisa.europa.eu/publications/enisa-threat-landscape-2024-finance-sector
+
+Eskandarany, A. (2024). Adoption of artificial intelligence and machine learning in banking systems: A qualitative survey of board of directors. Frontiers in Artificial Intelligence, 7, 1440051. https://doi.org/10.3389/frai.2024.1440051
+
+Fowler, F. J. (2014). Survey research methods (5th ed.). SAGE Publications.
+
+Guest, G., Bunce, A., & Johnson, L. (2006). How many interviews are enough? An experiment with data saturation and variability. Field Methods, 18(1), 59–82. https://doi.org/10.1177/1525822X05279903
+
+Hou, R., Tian, X., & Geng, G. (2025). A malware detection method based on LLM to mine semantics of API. EAI Endorsed Transactions on AI and Robotics, 4. https://doi.org/10.4108/airo.8880
+
+Kaspersky. (2025). Banking data theft attacks on smartphones triple in 2024. Kaspersky Press Release. https://www.kaspersky.com/about/press-releases/banking-data-theft-attacks-on-smartphones-triple-in-2024-kaspersky-reports
+
+Kaspersky. (2025). Financial Threat Report 2024. Kaspersky Security Network. https://securelist.com/financial-threat-report-2024/115966/
+
+Li, Y., Wang, X., & Zhang, H. (2025). When LLMs meet cybersecurity: A systematic literature review. Cybersecurity, 8, 361. https://doi.org/10.1186/s42400-025-00361-w
+
+Naseer, M. (2025). Obfuscated malware detection and classification in Android using LLM-based smart sensing. Sensors, 25(1), 202. https://doi.org/10.3390/s25010202
+
+Olowu, O., Adeleye, A. O., Omokanye, A. O., Ajayi, A. M., Adepoju, A. O., Omole, O. M., & Chianumba, E. C. (2024). AI-driven fraud detection in banking: A systematic review of data science approaches. GSC Advanced Research and Reviews, 21(2), 227–237. https://doi.org/10.30574/gscarr.2024.21.2.0418
+
+Picus Security. (2024). Financial Services Cybersecurity: 2024 Performance in Banking, Financial Services, and Insurance (BFSI). Picus Blue Report. https://www.picussecurity.com/resource/blue-report-2024-bfsi
+
+Promon. (2025). App Threat Report 2025 Q2: Traditional malware & emerging AI threats in financial apps. Promon Security Research. https://promon.co/app-threat-report/
+
+Qasem, M., & Asmar, D. (2024). Integrating machine learning for sustaining cybersecurity in digital banks. Heliyon, 10(17), e37571. https://doi.org/10.1016/j.heliyon.2024.e37571
+
+Sánchez-Sánchez, P. M., Celdrán, A. H., Bovet, G., & Martínez Pérez, G. (2024). Transfer learning in pre-trained large language models for malware detection based on system calls. arXiv preprint. https://doi.org/10.48550/arXiv.2405.09318
+
+SEKOIA. (2025). Cyber threats impacting the financial sector in 2024—Focus on the main actors. SEKOIA Threat Intelligence. https://www.sekoia.io/en/cyber-threats-impacting-the-financial-sector-in-2024/
+
+Sophos. (2024). State of Ransomware in Financial Services 2024. Sophos Security Report. https://www.sophos.com/en-us/content/state-of-ransomware
+
+Walton, B. J., Khatun, M. E., Ghawaly, J. M., & Ali-Gombe, A. (2025). Exploring large language models for semantic analysis and categorization of Android malware. 2024 Annual Computer Security Applications Conference Workshops (ACSACW). https://doi.org/10.1109/ACSACW65225.2024.00035
+
+Wang, Z., Chen, Y., & Liu, X. (2025). From vulnerability to defense: The role of large language models in enhancing cybersecurity. Information, 13(2), 30. https://doi.org/10.3390/info13020030
+
+Wu, Y. (2025). Malware reverse engineering with large language model for superior code comprehensibility and IoC recommendations. arXiv preprint. https://arxiv.org/abs/2502.xxxxx
+
+
+================================================================================
+APPENDIX A: SEMI-STRUCTURED INTERVIEW GUIDE
+================================================================================
+
+**Introduction (5 minutes)**
+- Thank participant and confirm informed consent
+- Explain research purpose and confidentiality
+- Clarify that all responses will be anonymized
+- Begin recording (with permission)
+
+**Section 1: Professional Background and Current Detection Practices (10 minutes)**
+
+Q1. Can you describe your current role and primary responsibilities related to malware detection or financial security?
+
+Q2. Walk me through your typical workflow when you receive an alert about potentially malicious activity—whether it's a suspicious mobile app, unusual transaction pattern, or flagged file. What tools do you use at each step?
+
+Q3. What types of malware threats are you most frequently encountering in your environment? (Probe: banking trojans, ransomware, payment fraud malware, ATM/POS malware)
+
+**Section 2: Evasion Techniques and Detection Challenges (15 minutes)**
+
+Q4. Describe a specific incident where malware successfully evaded your existing detection systems. What techniques did the attackers use? (Probe: obfuscation, packing, polymorphism, sandbox detection)
+
+Q5. How often do you encounter samples that your static analysis tools fail to properly analyze due to packing or encryption? When this happens, what's your fallback approach?
+
+Q6. Have you observed malware that behaves differently in sandbox environments versus production systems? Can you share an example?
+
+Q7. For mobile banking security specifically: What are the biggest challenges in detecting Android or iOS banking trojans? (Probe: overlay attacks, accessibility abuse, dynamic code loading)
+
+**Section 3: False Positives and Operational Impact (10 minutes)**
+
+Q8. Approximately what percentage of your security alerts turn out to be false positives? How does this affect your team's ability to investigate genuine threats?
+
+Q9. Can you describe a situation where a false positive alert caused significant operational disruption—either blocking legitimate customer transactions or consuming investigation resources unnecessarily?
+
+Q10. What threshold of false positives would you consider operationally acceptable for a new detection system? (Probe: <1%, <2%, <5%)
+
+**Section 4: Explainability and Compliance Requirements (12 minutes)**
+
+Q11. When your current detection system flags something as malicious, what level of explanation does it provide? Is this sufficient for your needs? Why or why not?
+
+Q12. What specific information do you need to see in a detection explanation to validate that the verdict is correct and decide on next steps? (Probe: indicators, timelines, behavioral patterns, code snippets)
+
+Q13. For compliance and audit purposes, what documentation requirements must your detection decisions satisfy? (Probe: regulatory frameworks—PSD2, GDPR, SR 11-7, internal audit standards)
+
+Q14. Have you experienced situations where lack of explainability in an ML/AI system created problems during regulatory audits or incident investigations?
+
+**Section 5: Integration and Workflow Requirements (10 minutes)**
+
+Q15. What other security and fraud systems would a new malware detection tool need to integrate with in your environment? (Probe: SIEM, fraud monitoring, case management, transaction monitoring, threat intelligence platforms)
+
+Q16. What are your latency requirements for malware detection in different scenarios:
+    - Batch scanning of mobile apps or files?
+    - Real-time transaction authorization?
+    - Forensic investigation of past incidents?
+
+Q17. How important is it that detection systems provide not just binary verdicts (clean/malicious) but calibrated confidence scores? How would you use confidence scores in your workflow?
+
+**Section 6: Hybrid System Evaluation (8 minutes)**
+
+[Present brief overview of proposed hybrid system combining static/dynamic/LLM semantic analysis]
+
+Q18. Based on this description, which capabilities seem most valuable for addressing your current detection challenges? Which seem less relevant?
+
+Q19. What concerns, if any, do you have about integrating LLM-based semantic analysis into financial malware detection? (Probe: accuracy, latency, explainability, adversarial risks)
+
+Q20. If you could design your ideal malware detection system for financial environments, what would be the three most critical features or capabilities?
+
+**Closing (5 minutes)**
+- Any additional thoughts or concerns we haven't covered?
+- Thank participant
+- Provide contact information for follow-up questions
+- Stop recording
+
+
+================================================================================
+APPENDIX B: QUANTITATIVE SURVEY INSTRUMENT
+================================================================================
+
+**FINANCIAL MALWARE DETECTION SYSTEM EVALUATION SURVEY**
+
+**Introduction**
+This survey evaluates requirements and preferences for advanced malware detection systems in financial services. Your responses will inform research on hybrid machine learning approaches for banking security. The survey takes approximately 12-15 minutes. All responses are confidential and anonymized.
+
+---
+
+**SECTION 1: PROFESSIONAL BACKGROUND**
+
+1. What is your current job role? (Select one)
+   ☐ Security Operations Center (SOC) Analyst
+   ☐ Threat Intelligence Analyst
+   ☐ Fraud Prevention/Investigation
+   ☐ Mobile Security Engineer
+   ☐ Malware Reverse Engineer
+   ☐ Compliance/Risk Officer
+   ☐ Security Architect
+   ☐ Other (please specify): __________
+
+2. What type of financial institution do you work for? (Select one)
+   ☐ Retail/Commercial Bank (traditional)
+   ☐ Investment Bank/Asset Management
+   ☐ Payment Service Provider (PSP)
+   ☐ Fintech/Digital Banking
+   ☐ Credit Union/Building Society
+   ☐ Insurance/Insurtech
+   ☐ Cybersecurity Vendor (serving financial clients)
+   ☐ Other: __________
+
+3. Approximate size of your organization:
+   ☐ <1,000 employees
+   ☐ 1,000-5,000 employees
+   ☐ 5,000-20,000 employees
+   ☐ >20,000 employees
+
+4. How many years of experience do you have in cybersecurity or fraud prevention?
+   ☐ <2 years
+   ☐ 2-5 years
+   ☐ 5-10 years
+   ☐ >10 years
+
+5. Geographic region:
+   ☐ North America
+   ☐ European Union
+   ☐ United Kingdom
+   ☐ Asia-Pacific
+   ☐ Middle East/Africa
+   ☐ Latin America
+
+---
+
+**SECTION 2: CURRENT DETECTION SYSTEM ASSESSMENT**
+
+Rate your agreement with the following statements about your current malware detection systems:
+(Scale: 1=Strongly Disagree, 2=Disagree, 3=Neutral, 4=Agree, 5=Strongly Agree)
+
+6. Our current systems accurately detect sophisticated banking malware and trojans.
+   1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+7. False positive alerts are a significant operational burden for our team.
+   1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+8. Our detection tools provide sufficient explanation of why samples are flagged as malicious.
+   1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+9. Current systems meet our real-time performance requirements for transaction flows.
+   1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+10. Our detection systems adequately handle obfuscated and packed malware samples.
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+11. We have sufficient visibility into mobile banking malware threats (Android/iOS).
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+12. Our systems generate audit-ready documentation satisfying regulatory compliance requirements.
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+13. Detection systems integrate well with our SIEM, fraud platforms, and case management tools.
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+---
+
+**SECTION 3: THREAT LANDSCAPE AND EVASION TECHNIQUES**
+
+14. How frequently does your team encounter the following malware evasion techniques?
+    (Scale: 1=Never, 2=Rarely, 3=Occasionally, 4=Frequently, 5=Very Frequently)
+
+    a) Packing/encryption to hide code: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+    b) Obfuscation to confuse analysis: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+    c) Sandbox detection/evasion: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+    d) Polymorphic/metamorphic malware: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+    e) Environment checks (VM detection): 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+15. Rate the threat severity of malware targeting the following financial channels:
+    (Scale: 1=Not a Threat, 2=Minor Threat, 3=Moderate, 4=Serious, 5=Critical)
+
+    a) Mobile banking apps: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+    b) Online/web banking portals: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+    c) Payment processing systems: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+    d) ATM/POS networks: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+    e) Core banking infrastructure: 1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+16. Approximately what percentage of malware samples you encounter successfully evade your initial detection layer?
+    ☐ <5%
+    ☐ 5-15%
+    ☐ 15-30%
+    ☐ 30-50%
+    ☐ >50%
+
+---
+
+**SECTION 4: HYBRID SYSTEM FEATURES EVALUATION**
+
+[Participants shown brief video demonstration and technical overview of proposed hybrid system combining static analysis, dynamic behavior monitoring, and LLM semantic reasoning]
+
+Rate the importance of the following capabilities for a financial malware detection system:
+(Scale: 1=Not Important, 2=Slightly Important, 3=Moderately Important, 4=Very Important, 5=Critical)
+
+17. Integration of static file analysis + dynamic behavior monitoring + semantic code understanding
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+18. Natural language explanations (generated by AI) describing why samples are malicious
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+19. Detection of obfuscated/packed malware that evades traditional tools
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+20. Specialized detection for mobile banking trojans (Android/iOS)
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+21. Real-time analysis speed suitable for transaction authorization flows
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+22. Low false positive rate (<2%) to minimize alert fatigue
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+23. Calibrated confidence scores (e.g., 85% malicious) rather than binary verdicts
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+24. Audit-ready documentation for regulatory compliance (PSD2, GDPR, etc.)
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+25. API integration with SIEM, fraud platforms, and case management systems
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+26. Continuous learning/adaptation to detect novel malware variants
+    1 ☐  2 ☐  3 ☐  4 ☐  5 ☐
+
+---
+
+**SECTION 5: OPERATIONAL REQUIREMENTS**
+
+27. What false positive rate would you consider acceptable for a malware detection system in your environment?
+    ☐ <0.5% (fewer than 5 false alerts per 1,000 samples)
+    ☐ <1%
+    ☐ <2%
+    ☐ <5%
+    ☐ 5-10%
+    ☐ >10% acceptable if detection accuracy is very high
+
+28. Maximum acceptable analysis latency for BATCH scanning (non-urgent):
+    ☐ <10 seconds per sample
+    ☐ 10-30 seconds
+    ☐ 30-60 seconds
+    ☐ 1-5 minutes
+    ☐ >5 minutes acceptable
+
+29. Maximum acceptable analysis latency for REAL-TIME transaction flows:
+    ☐ <50 milliseconds
+    ☐ 50-100 milliseconds
+    ☐ 100-250 milliseconds
+    ☐ 250-500 milliseconds
+    ☐ >500 milliseconds (real-time not required)
+
+30. How important is it that detection decisions can be explained to non-technical stakeholders (executives, auditors, customers)?
+    1=Not Important ☐  2 ☐  3 ☐  4 ☐  5=Critical ☐
+
+31. Which regulatory frameworks must your cybersecurity systems comply with? (Select all that apply)
+    ☐ PSD2 (Payment Services Directive)
+    ☐ GDPR (General Data Protection Regulation)
+    ☐ PCI-DSS (Payment Card Industry)
+    ☐ SR 11-7 / OCC Model Risk Management (US)
+    ☐ FCA/PRA regulations (UK)
+    ☐ MAS Technology Risk Management (Singapore)
+    ☐ Other: __________
+    ☐ None / Not applicable
+
+32. If a hybrid ML/LLM detection system could reduce false positives by 50% but increased analysis time from 5ms to 100ms per sample, would this trade-off be acceptable for your use cases?
+    ☐ Yes, definitely
+    ☐ Probably yes
+    ☐ Unsure/depends on context
+    ☐ Probably no
+    ☐ No, definitely not
+
+---
+
+**SECTION 6: ADDITIONAL COMMENTS**
+
+33. What are the top 3 features you would prioritize in a next-generation financial malware detection system?
+    1. __________
+    2. __________
+    3. __________
+
+34. What concerns, if any, do you have about using AI/LLM-based systems for malware detection in financial environments?
+    [Open text field]
+
+35. Any additional comments or requirements we should consider?
+    [Open text field]
+
+---
+
+**Thank you for completing this survey! Your insights will directly inform the development of more effective financial cybersecurity systems.**
+
+[Optional: Provide email to enter gift card drawing]
+
+================================================================================
+END OF DOCUMENT
+================================================================================
+
+WORD COUNT: ~7,850 words (Literature Review + Methodology sections = ~5,200 words within target range for Part 2; full document includes appendices for comprehensive submission)
